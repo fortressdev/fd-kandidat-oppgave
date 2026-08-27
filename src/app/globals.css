@@ -1,0 +1,32 @@
+@import 'tailwindcss';
+
+:root {
+  --background: #f4f1ea;
+  --foreground: #01292e;
+  --brand: #01292e;
+  --brand-muted: #2d5156;
+  --accent: #27bacd;
+  --card: #fffcf7;
+  --line: #d8d1c4;
+}
+
+html {
+  background: var(--background);
+  color: var(--foreground);
+}
+
+body {
+  min-height: 100vh;
+  font-family:
+    'Avenir Next',
+    'Segoe UI',
+    system-ui,
+    sans-serif;
+  background:
+    radial-gradient(1200px 500px at 10% -10%, rgb(39 186 205 / 12%), transparent),
+    var(--background);
+}
+
+* {
+  box-sizing: border-box;
+}
