@@ -47,24 +47,28 @@ export function allocateBudgets(
     return { ok: false, error: 'Shares must sum to 1' };
   }
 
-  const calc = slots.map((slot) => {
+  // Largest remainder method: floor each ideal share, then distribute
+  // the leftover kroner one at a time to the slots with the biggest
+  // fractional remainder - this guarantees the sum matches exactly.
+  const slotsWithRemainder = slots.map((slot) => {
     const ideal = slot.share * totalBudgetNok;
     const floored = Math.floor(ideal);
     const remainder = ideal - floored;
     return { id: slot.id, floored, remainder };
   });
 
-  const totalFloored = calc.reduce((sum, item) => sum + item.floored, 0);
+  const totalFloored = slotsWithRemainder.reduce((sum, item) => sum + item.floored, 0);
   const leftover = totalBudgetNok - totalFloored;
 
-  const sortedRemainders = [...calc].sort((a, b) => b.remainder - a.remainder);
-  const firstItems = sortedRemainders.slice(0, leftover);
-  const bonusIds = new Set(firstItems.map((item) => item.id));
+  // Sort a copy (not the original) so the final result preserves input order
+  const sortedByRemainder = [...slotsWithRemainder].sort((a, b) => b.remainder - a.remainder);
+  const slotsGettingBonus = sortedByRemainder.slice(0, leftover);
+  const bonusIds = new Set(slotsGettingBonus.map((item) => item.id));
 
-  const final = calc.map((item) => ({
+  const result = slotsWithRemainder.map((item) => ({
     id: item.id,
     amountNok: item.floored + (bonusIds.has(item.id) ? 1 : 0),
   }));
 
-  return { ok: true, value: final };
+  return { ok: true, value: result };
 }
