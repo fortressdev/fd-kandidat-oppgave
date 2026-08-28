@@ -28,8 +28,43 @@ export type BudgetAllocation = {
  * remainder fairly — largest remainder is one valid approach.
  */
 export function allocateBudgets(
-  _totalBudgetNok: number,
-  _slots: BudgetSlotInput[]
+  totalBudgetNok: number,
+  slots: BudgetSlotInput[]
 ): Result<BudgetAllocation[]> {
-  return { ok: false, error: 'Not implemented' };
+  if (slots.length === 0) {
+    return { ok: false, error: 'At least one slot is required' };
+  }
+  if (totalBudgetNok < 0) {
+    return { ok: false, error: 'Total budget cannot be negative' };
+  }
+  for (const slot of slots) {
+    if (!Number.isFinite(slot.share) || slot.share <= 0) {
+      return { ok: false, error: `Invalid share for slot ${slot.id}` };
+    }
+  }
+  const shareSum = slots.reduce((sum, slot) => sum + slot.share, 0);
+  if (Math.abs(shareSum - 1) > 0.01) {
+    return { ok: false, error: 'Shares must sum to 1' };
+  }
+
+  const calc = slots.map((slot) => {
+    const ideal = slot.share * totalBudgetNok;
+    const floored = Math.floor(ideal);
+    const remainder = ideal - floored;
+    return { id: slot.id, floored, remainder };
+  });
+
+  const totalFloored = calc.reduce((sum, item) => sum + item.floored, 0);
+  const leftover = totalBudgetNok - totalFloored;
+
+  const sortedRemainders = [...calc].sort((a, b) => b.remainder - a.remainder);
+  const firstItems = sortedRemainders.slice(0, leftover);
+  const bonusIds = new Set(firstItems.map((item) => item.id));
+
+  const final = calc.map((item) => ({
+    id: item.id,
+    amountNok: item.floored + (bonusIds.has(item.id) ? 1 : 0),
+  }));
+
+  return { ok: true, value: final };
 }
