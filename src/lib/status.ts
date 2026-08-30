@@ -30,8 +30,35 @@ export function isValidHttpUrl(value: string): boolean {
  * - ad budgets are non-negative integers that sum exactly to totalBudgetNok
  */
 export function getReadyBlockers(campaign: TransitionContext): string[] {
-  void campaign;
-  return ['Not implemented'];
+  const blockers: string[] = [];
+
+  if (campaign.name.trim() === '') {
+    blockers.push('Navn mangler');
+  }
+  if (!isValidHttpUrl(campaign.destinationUrl)) {
+    blockers.push('Ugyldig destinasjons-URL');
+  }
+  if (campaign.startDate >= campaign.endDate) {
+    blockers.push('Startdato må være før sluttdato');
+  }
+  if (campaign.ads.length === 0) {
+    blockers.push('Ingen annonser');
+  }
+  for (const ad of campaign.ads) {
+    if (ad.headline.trim() === '') {
+      blockers.push('Annonsens overskrift mangler');
+    }
+    if (ad.body.trim() === '') {
+      blockers.push('Annonsens tekst mangler');
+    }
+  }
+
+  const totalAdsBudget = campaign.ads.reduce((sum, ad) => sum + ad.budgetNok, 0);
+  if (totalAdsBudget !== campaign.totalBudgetNok) {
+    blockers.push('Annonsebudsjettene stemmer ikke med totalbudsjettet');
+  }
+
+  return blockers;
 }
 
 export function isCampaignReady(campaign: TransitionContext): boolean {
@@ -59,11 +86,30 @@ export function canTransition(
   to: CampaignStatus,
   campaign: TransitionContext
 ): TransitionDecision {
-  void from;
-  void to;
-  void campaign;
-  return { allowed: false, reason: 'Not implemented' };
-}
+  
+    const isAllowedPair =
+      (from === 'draft' && to === 'ready') ||
+      (from === 'ready' && to === 'active') ||
+      (from === 'active' && to === 'paused') ||
+      (from === 'paused' && to === 'active') ||
+      (from === 'active' && to === 'completed') ||
+      (from === 'paused' && to === 'completed');
+  
+    if (!isAllowedPair) {
+      return { allowed: false, reason: `Kan ikke gå fra ${from} til ${to}` };
+    }
+  
+    if (to === 'ready') {
+      const blockers = getReadyBlockers(campaign);
+      if (blockers.length > 0) {
+        return { allowed: false, reason: blockers.join(', ') };
+      }
+    }
+  
+    return { allowed: true };
+  }
+
+
 
 export function campaignToContext(
   campaign: Pick<
