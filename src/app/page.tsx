@@ -1,8 +1,10 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useCampaigns } from '@/context/campaigns-context';
+import { listings } from '@/data/seed';
 import type { CampaignStatus } from '@/types';
 
 const STATUS_LABELS: Record<'all' | CampaignStatus, string> = {
@@ -76,22 +78,36 @@ export default function HomePage() {
           Kampanjer ({filtered.length})
         </h2>
         <ul className="mt-4 divide-y divide-(--line)">
-          {filtered.map((campaign) => (
-            <li
-              className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
-              key={campaign.id}
-            >
-              <div>
-                <p className="font-medium">{campaign.name}</p>
-                <p className="text-(--brand-muted) text-sm">
-                  {campaign.status} · {campaign.totalBudgetNok.toLocaleString('nb-NO')} kr
-                </p>
-              </div>
-              <Link className="text-sm no-underline" href={`/campaigns/${campaign.id}`}>
-                Open
-              </Link>
-            </li>
-          ))}
+          {filtered.map((campaign) => {
+            const listing = listings.find((item) => item.id === campaign.listingId);
+            return (
+              <li
+                className="flex items-center justify-between gap-4 py-3 first:pt-0 last:pb-0"
+                key={campaign.id}
+              >
+                <div className="flex items-center gap-3">
+                  {listing && (
+                    <Image
+                      alt={listing.title}
+                      className="h-12 w-12 shrink-0 rounded-lg object-cover"
+                      height={48}
+                      src={listing.imageUrl}
+                      width={48}
+                    />
+                  )}
+                  <div>
+                    <p className="font-medium">{campaign.name}</p>
+                    <p className="text-(--brand-muted) text-sm">
+                      {campaign.status} · {campaign.totalBudgetNok.toLocaleString('nb-NO')} kr
+                    </p>
+                  </div>
+                </div>
+                <Link className="text-sm no-underline" href={`/campaigns/${campaign.id}`}>
+                  Open
+                </Link>
+              </li>
+            );
+          })}
         </ul>
       </section>
     </div>

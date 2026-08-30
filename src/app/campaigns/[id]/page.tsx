@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { useCampaigns } from '@/context/campaigns-context';
@@ -103,31 +104,43 @@ export default function CampaignPage() {
           Annonser
         </h2>
         {campaign.ads.map((ad) => (
-          <div className="rounded-2xl border border-(--line) bg-(--card) p-5" key={ad.id}>
-            <p className="font-medium text-sm">
-              {ad.platform} · {ad.placement} · {ad.budgetNok.toLocaleString('nb-NO')} kr
-            </p>
-            {isEditable ? (
-              <div className="mt-3 flex flex-col gap-2">
-                <input
-                  className="rounded-lg border border-(--line) px-3 py-2 text-sm"
-                  onChange={(event) => handleAdChange(ad.id, 'headline', event.target.value)}
-                  placeholder="Overskrift"
-                  value={ad.headline}
-                />
-                <textarea
-                  className="rounded-lg border border-(--line) px-3 py-2 text-sm"
-                  onChange={(event) => handleAdChange(ad.id, 'body', event.target.value)}
-                  placeholder="Annonsetekst"
-                  value={ad.body}
-                />
-              </div>
-            ) : (
-              <div className="mt-2">
-                <p className="text-sm">{ad.headline || 'Mangler overskrift'}</p>
-                <p className="text-(--brand-muted) text-sm">{ad.body || 'Mangler tekst'}</p>
-              </div>
-            )}
+          <div
+            className="flex gap-4 rounded-2xl border border-(--line) bg-(--card) p-5"
+            key={ad.id}
+          >
+            <Image
+              alt={ad.headline || 'Annonsebilde'}
+              className="h-24 w-24 shrink-0 rounded-xl object-cover"
+              height={96}
+              src={ad.imageUrl}
+              width={96}
+            />
+            <div className="flex-1">
+              <p className="font-medium text-sm">
+                {ad.platform} · {ad.placement} · {ad.budgetNok.toLocaleString('nb-NO')} kr
+              </p>
+              {isEditable ? (
+                <div className="mt-3 flex flex-col gap-2">
+                  <input
+                    className="rounded-lg border border-(--line) px-3 py-2 text-sm"
+                    onChange={(event) => handleAdChange(ad.id, 'headline', event.target.value)}
+                    placeholder="Overskrift"
+                    value={ad.headline}
+                  />
+                  <textarea
+                    className="rounded-lg border border-(--line) px-3 py-2 text-sm"
+                    onChange={(event) => handleAdChange(ad.id, 'body', event.target.value)}
+                    placeholder="Annonsetekst"
+                    value={ad.body}
+                  />
+                </div>
+              ) : (
+                <div className="mt-2">
+                  <p className="text-sm">{ad.headline || 'Mangler overskrift'}</p>
+                  <p className="text-(--brand-muted) text-sm">{ad.body || 'Mangler tekst'}</p>
+                </div>
+              )}
+            </div>
           </div>
         ))}
       </section>

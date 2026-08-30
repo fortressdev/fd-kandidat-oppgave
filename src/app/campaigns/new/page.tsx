@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -22,6 +23,8 @@ export default function NewCampaignPage() {
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
   const [error, setError] = useState('');
+
+  const selectedListing = officeListings.find((item) => item.id === listingId);
 
   function handleListingChange(id: string) {
     setListingId(id);
@@ -128,6 +131,16 @@ export default function NewCampaignPage() {
             ))}
           </select>
         </label>
+
+        {selectedListing && (
+          <Image
+            alt={selectedListing.title}
+            className="rounded-xl object-cover"
+            height={180}
+            src={selectedListing.imageUrl}
+            width={400}
+          />
+        )}
 
         <label className="flex flex-col gap-1 text-sm">
           Navn på kampanje
