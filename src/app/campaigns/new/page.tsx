@@ -6,6 +6,7 @@ import { useState } from 'react';
 import { useCampaigns } from '@/context/campaigns-context';
 import { budgetPlans, listings } from '@/data/seed';
 import { allocateBudgets } from '@/lib/budget';
+import { isValidHttpUrl } from '@/lib/status';
 import type { Ad, Campaign } from '@/types';
 
 export default function NewCampaignPage() {
@@ -40,6 +41,16 @@ export default function NewCampaignPage() {
 
     if (!listing || !plan || !startDate || !endDate) {
       setError('Fyll ut bolig, budsjettplan og datoer.');
+      return;
+    }
+
+    if (startDate >= endDate) {
+      setError('Startdato må være før sluttdato.');
+      return;
+    }
+    
+    if (!isValidHttpUrl(destinationUrl)) {
+      setError('Ugyldig destinasjons-URL.');
       return;
     }
 
